@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LawBandit - Smart Study Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #1a1a2e;
+            color: #e1e1e6;
+            line-height: 1.5;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #6366f1;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.1s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-trail {
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(45deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.2s ease;
+        }
+
+        /* Particle System */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #06b6d4);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0px) rotate(0deg); 
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            50% { 
+                transform: translateY(-100px) rotate(180deg); 
+                opacity: 0.8;
+            }
+        }
+
+        /* Animated Background */
+        .app {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 50%),
+                #1a1a2e;
+            background-size: 100% 100%, 100% 100%, 100% 100%;
+            animation: backgroundShift 10s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { background-position: 0% 0%, 100% 100%, 50% 50%; }
+            33% { background-position: 30% 20%, 70% 80%, 20% 80%; }
+            66% { background-position: 80% 70%, 20% 30%, 80% 20%; }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: linear-gradient(145deg, 
+                rgba(17, 17, 17, 0.95) 0%, 
+                rgba(26, 26, 26, 0.95) 50%, 
+                rgba(17, 17, 17, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border-right: 2px solid;
+            border-image: linear-gradient(180deg, #6366f1, #8b5cf6, #06b6d4) 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+            box-shadow: 
+                5px 0 30px rgba(99, 102, 241, 0.2),
+                inset -1px 0 0 rgba(99, 102, 241, 0.3);
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, 
+                transparent 0%, 
+                #6366f1 25%, 
+                #8b5cf6 50%, 
+                #06b6d4 75%, 
+                transparent 100%);
+            animation: energyFlow 3s ease-in-out infinite;
+        }
+
+        @keyframes energyFlow {
+            0%, 100% { 
+                opacity: 0.3; 
+                box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+            }
+            50% { 
+                opacity: 1; 
+                box-shadow: 0 0 30px rgba(99, 102, 241, 0.8);
+            }
+        }
+
+        .sidebar-header {
+            padding: 30px 24px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(99, 102, 241, 0.1), 
+                transparent);
+            animation: sweep 4s ease-in-out infinite;
+        }
+
+        @keyframes sweep {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-weight: 800;
+            font-size: 20px;
+            color: #ffffff;
+            position: relative;
+            z-index: 2;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .logo:hover {
+            transform: scale(1.08) rotate(-2deg);
+            filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.8));
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, 
+                #6366f1 0%, 
+                #8b5cf6 25%, 
+                #06b6d4 50%, 
+                #f59e0b 75%, 
+                #ef4444 100%);
+            background-size: 200% 200%;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            position: relative;
+            overflow: hidden;
+            animation: logoGlow 3s ease-in-out infinite, gradientShift 4s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { 
+                box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+                filter: hue-rotate(0deg);
+            }
+            50% { 
+                box-shadow: 0 0 50px rgba(99, 102, 241, 1), 0 0 80px rgba(139, 92, 246, 0.5);
+                filter: hue-rotate(90deg);
+            }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent, 
+                rgba(255,255,255,0.6), 
+                transparent);
+            transform: rotate(45deg);
+            animation: shine 2s ease-in-out infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .rainbow-text {
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #06b6d4, #f59e0b, #ef4444, #6366f1);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbow 3s ease-in-out infinite;
+        }
+
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .nav {
+            flex: 1;
+            padding: 16px;
+            position: relative;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            border-radius: 14px;
+            color: #a1a1aa;
+            text-decoration: none;
+            margin-bottom: 6px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 16px;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(99, 102, 241, 0.2), 
+                transparent);
+            transition: all 0.6s ease;
+        }
+
+        .nav-item:hover::before {
+            left: 100%;
+        }
+
+        .nav-item:hover {
+            background: linear-gradient(135deg, 
+                rgba(99, 102, 241, 0.2) 0%, 
+                rgba(139, 92, 246, 0.2) 100%);
+            color: #ffffff;
+            transform: translateX(12px) scale(1.03);
+            box-shadow: 
+                0 8px 25px rgba(99, 102, 241, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: #ffffff;
+            transform: translateX(12px) scale(1.02);
+            box-shadow: 
+                0 10px 30px rgba(99, 102, 241, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 70%;
+            background: #ffffff;
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            transition: all 0.4s ease;
+            filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.3));
+        }
+
+        .nav-item:hover .nav-icon {
+            transform: scale(1.3) rotate(15deg);
+            filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.8));
+        }
+
+        .user-section {
+            padding: 24px;
+            border-top: 1px solid rgba(99, 102, 241, 0.2);
+            position: relative;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            border-radius: 16px;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, 
+                rgba(99, 102, 241, 0.1) 0%, 
+                rgba(139, 92, 246, 0.1) 100%);
+        }
+
+        .user-info:hover {
+            background: linear-gradient(135deg, 
+                rgba(99, 102, 241, 0.2) 0%, 
+                rgba(139, 92, 246, 0.2) 100%);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            margin-bottom: 32px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .header-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header-subtitle {
+            color: #9ca3af;
+            font-size: 16px;
+        }
+
+        .notes-button {
+            padding: 12px 24px;
+            background: white;
+            color: black;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .notes-button:hover {
+            background: #f3f4f6;
+            transform: scale(1.05);
+        }
+
+        /* Notes Grid */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .note-card {
+            background: linear-gradient(145deg, 
+                rgba(30, 30, 46, 0.95) 0%, 
+                rgba(37, 37, 53, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            min-height: 200px;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .note-card:hover {
+            transform: scale(1.05) rotate(-1deg);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+        }
+
+        .note-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(99, 102, 241, 0.1), 
+                transparent);
+            transition: all 1s ease;
+        }
+
+        .note-card:hover::before {
+            left: 100%;
+        }
+
+        .note-category {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(99, 102, 241, 0.2);
+            color: #6366f1;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 20px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            margin-bottom: 16px;
+        }
+
+        .note-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .note-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .note-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .note-card:hover .note-icon {
+            transform: scale(1.1) rotate(12deg);
+        }
+
+        .note-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .note-card:hover .note-title {
+            color: #6366f1;
+        }
+
+        .note-preview {
+            color: #9ca3af;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .note-time {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        .note-dots {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .note-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .note-dot:nth-child(1) { background: #6366f1; }
+        .note-dot:nth-child(2) { background: rgba(99, 102, 241, 0.5); }
+        .note-dot:nth-child(3) { background: rgba(99, 102, 241, 0.2); }
+
+        .note-card:hover .note-dot {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        /* Study Stats */
+        .study-stats {
+            margin-top: 48px;
+        }
+
+        .stats-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .stats-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .period-selector {
+            display: flex;
+            background: rgba(55, 65, 81, 0.3);
+            border-radius: 8px;
+            padding: 4px;
+            backdrop-filter: blur(10px);
+        }
+
+        .period-button {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: #9ca3af;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .period-button.active {
+            background: #6366f1;
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, 
+                rgba(17, 17, 17, 0.95) 0%, 
+                rgba(26, 26, 26, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-4px);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(99, 102, 241, 0.05), 
+                transparent);
+            transition: all 1s ease;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(6deg);
+        }
+
+        .stat-icon.purple { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+        .stat-icon.cyan { background: linear-gradient(135deg, #06b6d4, #6366f1); }
+        .stat-icon.orange { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+        .stat-icon.red { background: linear-gradient(135deg, #ef4444, #f59e0b); }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-value {
+            color: #6366f1;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #9ca3af;
+        }
+
+        .stat-progress {
+            height: 4px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 2px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+
+        .stat-progress-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: all 1s ease;
+            width: 0%;
+        }
+
+        .stat-progress-fill.purple { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+        .stat-progress-fill.cyan { background: linear-gradient(90deg, #06b6d4, #6366f1); }
+        .stat-progress-fill.orange { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+        .stat-progress-fill.red { background: linear-gradient(90deg, #ef4444, #f59e0b); }
+
+        /* Study Status */
+        .study-status {
+            margin-top: 48px;
+            text-align: center;
+        }
+
+        .study-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .study-label {
+            color: #9ca3af;
+            font-size: 16px;
+        }
+
+        .study-button {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .study-button.start {
+            background: #6366f1;
+            color: white;
+        }
+
+        .study-button.start:hover {
+            background: #8b5cf6;
+            transform: scale(1.05);
+        }
+
+        .study-button.stop {
+            background: #ef4444;
+            color: white;
+        }
+
+        .study-button.stop:hover {
+            background: #f87171;
+            transform: scale(1.05);
+        }
+
+        /* Sound Wave */
+        .sound-wave {
+            display: flex;
+            align-items: end;
+            gap: 4px;
+            justify-content: center;
+        }
+
+        .sound-bar {
+            width: 4px;
+            background: #6366f1;
+            border-radius: 2px;
+            transition: all 0.15s ease;
+        }
+
+        .sound-bar.animated {
+            animation: soundWave 0.6s ease-in-out infinite;
+        }
+
+        @keyframes soundWave {
+            0%, 100% { height: 8px; }
+            50% { height: 24px; }
+        }
+
+        /* Achievement Popup */
+        .achievement {
+            position: fixed;
+            top: 20px;
+            right: -400px;
+            width: 350px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border: 2px solid #6366f1;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+
+        .achievement.show {
+            right: 20px;
+            animation: achievementPop 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes achievementPop {
+            0% { transform: scale(0.8) rotate(-5deg); }
+            50% { transform: scale(1.05) rotate(2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .achievement-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .achievement-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            animation: spin 2s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .achievement-text h4 {
+            color: #ffffff;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .achievement-text p {
+            color: #a1a1aa;
+            font-size: 14px;
+        }
+
+        /* Floating particles for cards */
+        .card-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 50%;
+            transition: all 1s ease;
+            opacity: 0;
+        }
+
+        .note-card:hover .card-particle {
+            opacity: 1;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 250px;
+            }
+            
+            .main-content {
+                padding: 16px;
+            }
+            
+            .header-title {
+                font-size: 32px;
+            }
+            
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-trail" id="cursor-trail"></div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Achievement Popup -->
+    <div class="achievement" id="achievement">
+        <div class="achievement-content">
+            <div class="achievement-icon" id="achievement-icon">🏆</div>
+            <div class="achievement-text">
+                <h4 id="achievement-title">Study Milestone!</h4>
+                <p id="achievement-desc">You've unlocked a new achievement</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="app">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">L</div>
+                    <div>
+                        <div class="rainbow-text" style="font-size: 24px; font-weight: 800;">LawBandit</div>
+                        <div style="color: #6366f1; font-size: 14px;">Smart Study Platform</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <div class="nav-item active" data-page="home">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    <span>Home</span>
+                </div>
+                <div class="nav-item" data-page="new-class">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>New Class</span>
+                </div>
+                <div class="nav-item" data-page="classes">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    <span>Classes</span>
+                </div>
+                <div class="nav-item" data-page="shared">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"></path>
+                    </svg>
+                    <span>Shared</span>
+                </div>
+                <div class="nav-item" data-page="tutorials">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Tutorials</span>
+                </div>
+                <div class="nav-item" data-page="subscribe">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                    </svg>
+                    <span>Subscribe</span>
+                </div>
+            </nav>
+
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar"></div>
+                    <div>
+                        <div style="color: white; font-weight: 500;">Maja Nikolic</div>
+                        <div style="color: #6366f1; font-size: 14px;">Not Subscribed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-top">
+                    <div>
+                        <h1 class="header-title rainbow-text">Recent Notes</h1>
+                        <p class="header-subtitle">Your study materials and legal notes</p>
+                    </div>
+                    <button class="notes-button" id="notes-btn">Notes</button>
+                </div>
+            </header>
+
+            <!-- Notes Grid -->
+            <section class="notes-grid">
+                <div class="note-card" data-note="home">
+                    <div class="card-particle" style="left: 30%; top: 20%;"></div>
+                    <div class="card-particle" style="left: 60%; top: 40%;"></div>
+                    <div class="card-particle" style="left: 80%; top: 70%;"></div>
+                    
+                    <div class="note-category">HOME</div>
+                    <div class="note-content">
+                        <div class="note-header">
+                            <div class="note-icon">
+                                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14,2 14,8 20,8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                    <polyline points="10,9 9,9 8,9"></polyline>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="note-title">Home</h3>
+                                <p class="note-preview">Welcome to LawBandit! This is your home base for organizing all your legal studies and notes.</p>
+                            </div>
+                        </div>
+                        <div class="note-time">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12,6 12,12 16,14"></polyline>
+                            </svg>
+                            <span>23 hours ago</span>
+                        </div>
+                        <div class="note-dots">
+                            <div class="note-dot"></div>
+                            <div class="note-dot"></div>
+                            <div class="note-dot"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="note-card" data-note="law">
+                    <div class="card-particle" style="left: 25%; top: 30%;"></div>
+                    <div class="card-particle" style="left: 70%; top: 50%;"></div>
+                    <div class="card-particle" style="left: 45%; top: 80%;"></div>
+                    
+                    <div class="note-category">LAW</div>
+                    <div class="note-content">
+                        <div class="note-header">
+                            <div class="note-icon">
+                                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14,2 14,8 20,8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                    <polyline points="10,9 9,9 8,9"></polyline>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="note-title">Constitutional Law</h3>
+                                <p class="note-preview">Overview of constitutional principles, separation of powers, and fundamental rights analysis.</p>
+                            </div>
+                        </div>
+                        <div class="note-time">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12,6 12,12 16,14"></polyline>
+                            </svg>
+                            <span>2 days ago</span>
+                        </div>
+                        <div class="note-dots">
+                            <div class="note-dot"></div>
+                            <div class="note-dot"></div>
+                            <div class="note-dot"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="note-card" data-note="contract">
+                    <div class="card-particle" style="left: 40%; top: 25%;"></div>
+                    <div class="card-particle" style="left: 65%; top: 60%;"></div>
+                    <div class="card-particle" style="left: 20%; top: 75%;"></div>
+                    
+                    <div class="note-category">CONTRACT</div>
+                    <div class="note-content">
+                        <div class="note-header">
+                            <div class="note-icon">
+                                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14,2 14,8 20,8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                    <polyline points="10,9 9,9 8,9"></polyline>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="note-title">Contract Formation</h3>
+                                <p class="note-preview">Key elements: offer, acceptance, consideration, and capacity. Essential for understanding contract law.</p>
+                            </div>
+                        </div>
+                        <div class="note-time">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12,6 12,12 16,14"></polyline>
+                            </svg>
+                            <span>1 week ago</span>
+                        </div>
+                        <div class="note-dots">
+                            <div class="note-dot"></div>
+                            <div class="note-dot"></div>
+                            <div class="note-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Study Statistics -->
+            <section class="study-stats">
+                <div class="stats-header">
+                    <h2 class="stats-title">Time Spent Studying</h2>
+                    <div class="period-selector">
+                        <button class="period-button active" data-period="7">7 Days</button>
+                        <button class="period-button" data-period="30">30 Days</button>
+                        <button class="period-button" data-period="90">3 Months</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12,6 12,12 16,14"></polyline>
+                            </svg>
+                        </div>
+                        <div class="stat-value">0h 0m</div>
+                        <div class="stat-label">Total Time in period</div>
+                        <div class="stat-progress">
+                            <div class="stat-progress-fill purple"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon cyan">
+                            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                        </div>
+                        <div class="stat-value">0m</div>
+                        <div class="stat-label">Average Per Day</div>
+                        <div class="stat-progress">
+                            <div class="stat-progress-fill cyan"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </div>
+                        <div class="stat-value">0m</div>
+                        <div class="stat-label">Best Day on</div>
+                        <div class="stat-progress">
+                            <div class="stat-progress-fill orange"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-value">0 days</div>
+                        <div class="stat-label">Current Streak</div>
+                        <div class="stat-progress">
+                            <div class="stat-progress-fill red"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Study Status -->
+            <section class="study-status">
+                <div class="study-controls">
+                    <span class="study-label">Study Session:</span>
+                    <div class="sound-wave" id="sound-wave">
+                        <div class="sound-bar"></div>
+                        <div class="sound-bar"></div>
+                        <div class="sound-bar"></div>
+                        <div class="sound-bar"></div>
+                        <div class="sound-bar"></div>
+                        <div class="sound-bar"></div>
+                    </div>
+                    <button class="study-button start" id="study-toggle">Start Studying</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Custom cursor functionality
+        const cursor = document.getElementById('cursor');
+        const cursorTrail = document.getElementById('cursor-trail');
+        let mouseX = 0;
+        let mouseY = 0;
+        let trailX = 0;
+        let trailY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            cursor.style.left = mouseX - 10 + 'px';
+            cursor.style.top = mouseY - 10 + 'px';
+        });
+
+        // Smooth cursor trail
+        function updateTrail() {
+            trailX += (mouseX - trailX) * 0.3;
+            trailY += (mouseY - trailY) * 0.3;
+            
+            cursorTrail.style.left = trailX - 4 + 'px';
+            cursorTrail.style.top = trailY - 4 + 'px';
+            
+            requestAnimationFrame(updateTrail);
+        }
+        updateTrail();
+
+        // Particle system
+        const particlesContainer = document.getElementById('particles');
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.top = window.innerHeight + 'px';
+            particle.style.animationDelay = Math.random() * 2 + 's';
+            particlesContainer.appendChild(particle);
+
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }, 6000);
+        }
+
+        setInterval(createParticle, 500);
+
+        // Navigation functionality
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                console.log('Navigation clicked:', item.dataset.page);
+            });
+        });
+
+        // Period selector
+        const periodButtons = document.querySelectorAll('.period-button');
+        periodButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                periodButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                console.log('Period selected:', button.dataset.period + ' days');
+                
+                // Animate progress bars
+                setTimeout(() => {
+                    const progressBars = document.querySelectorAll('.stat-progress-fill');
+                    progressBars.forEach((bar, index) => {
+                        bar.style.width = Math.random() * 80 + 20 + '%';
+                    });
+                }, 100);
+            });
+        });
+
+        // Study toggle
+        const studyToggle = document.getElementById('study-toggle');
+        const soundWave = document.getElementById('sound-wave');
+        let isStudying = false;
+
+        studyToggle.addEventListener('click', () => {
+            isStudying = !isStudying;
+            
+            if (isStudying) {
+                studyToggle.textContent = 'Stop Studying';
+                studyToggle.className = 'study-button stop';
+                
+                // Start sound wave animation
+                const soundBars = soundWave.querySelectorAll('.sound-bar');
+                soundBars.forEach((bar, index) => {
+                    bar.classList.add('animated');
+                    bar.style.animationDelay = index * 0.1 + 's';
+                    bar.style.height = Math.random() * 16 + 8 + 'px';
+                });
+                
+                console.log('Study session started');
+            } else {
+                studyToggle.textContent = 'Start Studying';
+                studyToggle.className = 'study-button start';
+                
+                // Stop sound wave animation
+                const soundBars = soundWave.querySelectorAll('.sound-bar');
+                soundBars.forEach(bar => {
+                    bar.classList.remove('animated');
+                    bar.style.height = '8px';
+                });
+                
+                console.log('Study session stopped');
+            }
+        });
+
+        // Note card interactions
+        const noteCards = document.querySelectorAll('.note-card');
+        noteCards.forEach(card => {
+            card.addEventListener('click', () => {
+                console.log('Note clicked:', card.dataset.note);
+            });
+        });
+
+        // Notes button
+        document.getElementById('notes-btn').addEventListener('click', () => {
+            console.log('Notes button clicked');
+        });
+
+        // Achievement system
+        const achievement = document.getElementById('achievement');
+        const achievementTitle = document.getElementById('achievement-title');
+        const achievementDesc = document.getElementById('achievement-desc');
+        const achievementIcon = document.getElementById('achievement-icon');
+
+        const achievements = [
+            { title: 'First Study!', desc: 'Started your first study session', icon: '📚' },
+            { title: 'Note Taker', desc: 'Created your first note', icon: '📝' },
+            { title: 'Dedicated', desc: 'Studied for 30 minutes', icon: '⭐' },
+            { title: 'Scholar', desc: 'Completed 5 study sessions', icon: '🎓' }
+        ];
+
+        function showAchievement() {
+            const randomAchievement = achievements[Math.floor(Math.random() * achievements.length)];
+            
+            achievementTitle.textContent = randomAchievement.title;
+            achievementDesc.textContent = randomAchievement.desc;
+            achievementIcon.textContent = randomAchievement.icon;
+            
+            achievement.classList.add('show');
+            console.log('Achievement unlocked:', randomAchievement.title);
+            
+            setTimeout(() => {
+                achievement.classList.remove('show');
+            }, 4000);
+        }
+
+        // Show achievement after 3 seconds
+        setTimeout(showAchievement, 3000);
+
+        // Progress bar animations on hover
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                const progressFill = card.querySelector('.stat-progress-fill');
+                if (progressFill) {
+                    progressFill.style.width = Math.random() * 60 + 40 + '%';
+                }
+            });
+        });
+
+        // Sound wave animation for study session
+        function animateSoundWave() {
+            if (isStudying) {
+                const soundBars = soundWave.querySelectorAll('.sound-bar');
+                soundBars.forEach(bar => {
+                    bar.style.height = Math.random() * 16 + 8 + 'px';
+                });
+            }
+        }
+
+        setInterval(animateSoundWave, 200);
+
+        // Initialize progress bars with some animation
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const progressBars = document.querySelectorAll('.stat-progress-fill');
+                progressBars.forEach((bar, index) => {
+                    setTimeout(() => {
+                        bar.style.width = '0%'; // Start with empty progress since it's a fresh account
+                    }, index * 200);
+                });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
