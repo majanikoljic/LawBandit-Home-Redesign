@@ -3,45 +3,37 @@ import CustomCursor from './CustomCursor';
 import ParticleBackground from './ParticleBackground';
 import GamingSidebar from './GamingSidebar';
 import AchievementPopup from './AchievementPopup';
-import UserProfile from './UserProfile';
-import ProgressBar from './ProgressBar';
-import GameCard from './GameCard';
+import NoteCard from './NoteCard';
+import StudyStats from './StudyStats';
 import SoundWave from './SoundWave';
 
 // TODO: remove mock functionality
-const mockGames = [
+const mockNotes = [
   {
-    title: "Cyber Strike",
-    description: "Intense multiplayer battles in a cyberpunk world",
-    players: "1-16", 
-    duration: "30 min",
-    rating: 5,
-    imageGradient: "from-gaming-purple via-gaming-purple-light to-gaming-cyan",
-    featured: true,
+    title: "Home",
+    timeAgo: "23 hours ago",
+    category: "HOME",
+    preview: "Welcome to LawBandit! This is your home base for organizing all your legal studies and notes.",
   },
   {
-    title: "Neon Racer",
-    description: "High-speed racing through neon-lit city streets",
-    players: "1-8",
-    duration: "15 min", 
-    rating: 4,
-    imageGradient: "from-gaming-cyan via-gaming-purple to-gaming-purple-light",
+    title: "Constitutional Law",
+    timeAgo: "2 days ago", 
+    category: "LAW",
+    preview: "Overview of constitutional principles, separation of powers, and fundamental rights analysis.",
   },
   {
-    title: "Galaxy Wars",
-    description: "Epic space battles across the universe",
-    players: "2-12",
-    duration: "45 min",
-    rating: 5,
-    imageGradient: "from-gaming-orange via-gaming-red to-gaming-purple",
+    title: "Contract Formation",
+    timeAgo: "1 week ago",
+    category: "CONTRACT",
+    preview: "Key elements: offer, acceptance, consideration, and capacity. Essential for understanding contract law.",
   },
 ];
 
-export default function GamingDashboard() {
-  const [isAudioPlaying, setIsAudioPlaying] = useState(true);
+export default function LawBanditDashboard() {
+  const [isStudying, setIsStudying] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background cursor-none overflow-x-hidden" data-testid="gaming-dashboard">
+    <div className="min-h-screen bg-background cursor-none overflow-x-hidden" data-testid="lawbandit-dashboard">
       {/* Custom Cursor */}
       <CustomCursor />
       
@@ -62,90 +54,66 @@ export default function GamingDashboard() {
           <header className="mb-8" data-testid="dashboard-header">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h1 className="text-4xl font-bold rainbow-text mb-2">Gaming Hub</h1>
-                <p className="text-muted-foreground">Welcome back, Legendary Warrior</p>
+                <h1 className="text-4xl font-bold rainbow-text mb-2">Recent Notes</h1>
+                <p className="text-muted-foreground">Your study materials and legal notes</p>
               </div>
               
-              {/* Audio indicator */}
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-muted-foreground">Audio Status:</span>
-                <SoundWave 
-                  bars={6} 
-                  size="sm" 
-                  color="purple" 
-                  animated={isAudioPlaying}
-                />
-                <button
-                  onClick={() => {
-                    setIsAudioPlaying(!isAudioPlaying);
-                    console.log(`Audio ${!isAudioPlaying ? 'enabled' : 'disabled'}`);
-                  }}
-                  className="text-sm text-gaming-purple hover:text-gaming-purple-light transition-colors"
-                  data-testid="audio-toggle"
-                >
-                  {isAudioPlaying ? 'Mute' : 'Unmute'}
-                </button>
-              </div>
+              {/* Notes button */}
+              <button 
+                className="px-6 py-2 bg-white text-black font-semibold rounded-lg hover:bg-gray-100 transition-colors"
+                onClick={() => console.log('Notes button clicked')}
+                data-testid="notes-button"
+              >
+                Notes
+              </button>
             </div>
           </header>
 
-          {/* Stats Section */}
-          <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8" data-testid="stats-section">
-            {/* User Profile */}
-            <div className="lg:col-span-1">
-              <UserProfile />
-            </div>
-            
-            {/* Progress Bars */}
-            <div className="lg:col-span-2 space-y-6">
-              <h2 className="text-2xl font-bold text-foreground mb-4">Your Progress</h2>
-              <ProgressBar label="Combat Experience" value={1847} maxValue={2500} color="purple" />
-              <ProgressBar label="Racing Skill" value={2100} maxValue={3000} color="cyan" />
-              <ProgressBar label="Strategy Points" value={850} maxValue={1000} color="orange" />
-              <ProgressBar label="Achievement Score" value={1200} maxValue={1500} color="red" />
-            </div>
-          </section>
-
-          {/* Games Grid */}
-          <section data-testid="games-section">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-3xl font-bold text-foreground">Featured Games</h2>
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Live Games:</span>
-                <SoundWave bars={4} size="sm" color="cyan" />
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {mockGames.map((game, index) => (
-                <GameCard key={index} {...game} />
+          {/* Recent Notes Grid */}
+          <section className="mb-12" data-testid="notes-section">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {mockNotes.map((note, index) => (
+                <NoteCard key={index} {...note} />
               ))}
             </div>
           </section>
 
-          {/* Quick Actions */}
-          <section className="mt-12" data-testid="quick-actions">
-            <h2 className="text-2xl font-bold text-foreground mb-6">Quick Actions</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {[
-                { label: 'Find Match', color: 'gaming-purple' },
-                { label: 'View Stats', color: 'gaming-cyan' },
-                { label: 'Tournaments', color: 'gaming-orange' },
-                { label: 'Settings', color: 'gaming-red' },
-              ].map((action, index) => (
-                <button
-                  key={action.label}
-                  onClick={() => console.log(`${action.label} clicked`)}
-                  className={`
-                    p-6 rounded-xl bg-${action.color}/10 border border-${action.color}/30
-                    hover:bg-${action.color}/20 hover:scale-105 transition-all duration-300
-                    text-white font-semibold
-                  `}
-                  data-testid={`action-${action.label.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  {action.label}
-                </button>
-              ))}
+          {/* Study Statistics */}
+          <section data-testid="study-stats-section">
+            <StudyStats 
+              totalTime="0h 0m"
+              averagePerDay="0m"
+              bestDay="0m"
+              currentStreak={0}
+            />
+          </section>
+
+          {/* Study Status Indicator */}
+          <section className="mt-12 text-center" data-testid="study-status">
+            <div className="flex items-center justify-center gap-4">
+              <span className="text-muted-foreground">Study Session:</span>
+              <SoundWave 
+                bars={6} 
+                size="md" 
+                color="purple" 
+                animated={isStudying}
+              />
+              <button
+                onClick={() => {
+                  setIsStudying(!isStudying);
+                  console.log(`Study session ${!isStudying ? 'started' : 'stopped'}`);
+                }}
+                className={`
+                  px-6 py-3 rounded-lg font-semibold transition-all duration-300
+                  ${isStudying 
+                    ? 'bg-gaming-red text-white hover:bg-gaming-red/80' 
+                    : 'bg-gaming-purple text-white hover:bg-gaming-purple-light'
+                  }
+                `}
+                data-testid="study-toggle"
+              >
+                {isStudying ? 'Stop Studying' : 'Start Studying'}
+              </button>
             </div>
           </section>
         </main>

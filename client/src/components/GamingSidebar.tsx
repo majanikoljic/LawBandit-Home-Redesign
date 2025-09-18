@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Home, Gamepad2, Trophy, Settings, Users, Activity } from 'lucide-react';
+import { Home, Plus, BookOpen, Share, Play, Crown } from 'lucide-react';
 
 interface NavItem {
   icon: React.ElementType;
@@ -9,12 +9,12 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { icon: Home, label: 'Dashboard', path: '/', active: true },
-  { icon: Gamepad2, label: 'Games', path: '/games' },
-  { icon: Trophy, label: 'Achievements', path: '/achievements' },
-  { icon: Activity, label: 'Stats', path: '/stats' },
-  { icon: Users, label: 'Friends', path: '/friends' },
-  { icon: Settings, label: 'Settings', path: '/settings' },
+  { icon: Home, label: 'Home', path: '/', active: true },
+  { icon: Plus, label: 'New Class', path: '/new-class' },
+  { icon: BookOpen, label: 'Classes', path: '/classes' },
+  { icon: Share, label: 'Shared', path: '/shared' },
+  { icon: Play, label: 'Tutorials', path: '/tutorials' },
+  { icon: Crown, label: 'Subscribe', path: '/subscribe' },
 ];
 
 export default function GamingSidebar() {
@@ -37,7 +37,7 @@ export default function GamingSidebar() {
           </div>
           <div>
             <h1 className="text-2xl font-bold rainbow-text" data-testid="logo-text">LawBandit</h1>
-            <p className="text-gaming-purple text-sm">Ultimate Experience</p>
+            <p className="text-gaming-purple text-sm">Smart Study Platform</p>
           </div>
         </div>
       </div>
@@ -90,8 +90,8 @@ export default function GamingSidebar() {
         <div className="flex items-center gap-3 p-4 rounded-xl bg-gaming-purple/10 hover:bg-gaming-purple/20 transition-all cursor-pointer" data-testid="user-section">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gaming-purple to-gaming-cyan animate-pulse"></div>
           <div>
-            <p className="text-white font-medium">Pro Gamer</p>
-            <p className="text-gaming-purple text-sm">Level 42</p>
+            <p className="text-white font-medium">Maja Nikolic</p>
+            <p className="text-gaming-purple text-sm">Not Subscribed</p>
           </div>
         </div>
       </div>
