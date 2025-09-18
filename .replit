@@ -1,4 +1,4 @@
-modules = ["web"]
+modules = ["web", "python-3.11"]
 run = "python3 -m http.server 5000"
 hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
@@ -11,6 +11,10 @@ deploymentTarget = "static"
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[[ports]]
+localPort = 32799
+externalPort = 3001
 
 [[ports]]
 localPort = 42189
